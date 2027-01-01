@@ -1,7 +1,10 @@
 const express = require('express');
-const router = express.Router();
 const dashboardController = require('../controllers/dashboardController');
+const { asincrono } = require('../middleware/errores');
 
-router.get('/line-chart', dashboardController.getLineChartData);
+const router = express.Router();
+
+router.get('/resumen', asincrono(dashboardController.resumen));
+router.get('/line-chart', asincrono(dashboardController.lineChart));
 
 module.exports = router;

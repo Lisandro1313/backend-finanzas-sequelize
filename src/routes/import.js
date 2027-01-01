@@ -1,7 +1,9 @@
 const express = require('express');
-const router = express.Router();
 const importController = require('../controllers/importController');
+const { asincrono } = require('../middleware/errores');
 
-router.post('/', importController.importarJSON);
+const router = express.Router();
+
+router.post('/', asincrono(importController.importarJSON));
 
 module.exports = router;

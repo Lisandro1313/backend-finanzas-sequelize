@@ -1,62 +1,52 @@
 const { Venta, Gasto, sequelize } = require('../models');
-const { Op } = require('sequelize');
+const validar = require('../validation');
+const { propios } = require('../utils/filtros');
+const { aCentavos, aTexto } = require('../utils/dinero');
 
-exports.getLineChartData = async (req, res) => {
-    try {
-        const { periodo = 'mes' } = req.query;
+// Suma los montos agrupados por una columna. Suma PostgreSQL, que es exacto con DECIMAL.
+const sumarPor = (Modelo, columna, where) =>
+    Modelo.findAll({
+        where,
+        attributes: [columna, [sequelize.fn('SUM', sequelize.col('monto')), 'total']],
+        group: [columna],
+        raw: true
+    });
 
-        const now = new Date();
-        let startDate;
+const porFecha = (a, b) => a.fecha.localeCompare(b.fecha);
+const porTotal = (a, b) => aCentavos(b.total) - aCentavos(a.total);
 
-        switch (periodo) {
-            case 'semana':
-                startDate = new Date(now.setDate(now.getDate() - 7));
-                break;
-            case 'mes':
-                startDate = new Date(now.setMonth(now.getMonth() - 1));
-                break;
-            case 'año':
-                startDate = new Date(now.setFullYear(now.getFullYear() - 1));
-                break;
-            default:
-                startDate = new Date(now.setMonth(now.getMonth() - 1));
-        }
+// Totales por día, para el gráfico.
+exports.lineChart = async (req, res) => {
+    const filtro = validar.filtro.parse(req.query);
+    const where = propios(req.usuario, filtro.mes || filtro.periodo ? filtro : { periodo: 'mes' });
 
-        const ventas = await Venta.findAll({
-            where: {
-                eliminado: false,
-                fecha: { [Op.gte]: startDate }
-            },
-            attributes: [
-                [sequelize.fn('DATE', sequelize.col('fecha')), 'fecha'],
-                [sequelize.fn('SUM', sequelize.col('monto')), 'total']
-            ],
-            group: [sequelize.fn('DATE', sequelize.col('fecha'))],
-            order: [[sequelize.fn('DATE', sequelize.col('fecha')), 'ASC']],
-            raw: true
-        });
+    const [ventas, gastos] = await Promise.all([
+        sumarPor(Venta, 'fecha', where),
+        sumarPor(Gasto, 'fecha', where)
+    ]);
 
-        const gastos = await Gasto.findAll({
-            where: {
-                eliminado: false,
-                fecha: { [Op.gte]: startDate }
-            },
-            attributes: [
-                [sequelize.fn('DATE', sequelize.col('fecha')), 'fecha'],
-                [sequelize.fn('SUM', sequelize.col('monto')), 'total']
-            ],
-            group: [sequelize.fn('DATE', sequelize.col('fecha'))],
-            order: [[sequelize.fn('DATE', sequelize.col('fecha')), 'ASC']],
-            raw: true
-        });
+    res.json({ ventas: ventas.sort(porFecha), gastos: gastos.sort(porFecha) });
+};
 
-        const data = {
-            ventas: ventas,
-            gastos: gastos
-        };
+// Totales, balance y categorías de un mes.
+exports.resumen = async (req, res) => {
+    const mes = validar.mes.parse(req.query.mes);
+    const where = propios(req.usuario, { mes });
 
-        res.json(data);
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+    const [ventas, gastos] = await Promise.all([
+        sumarPor(Venta, 'categoria', where),
+        sumarPor(Gasto, 'categoria', where)
+    ]);
+
+    const sumar = (filas) => filas.reduce((suma, fila) => suma + aCentavos(fila.total), 0);
+    const totalVentas = sumar(ventas);
+    const totalGastos = sumar(gastos);
+
+    res.json({
+        mes,
+        ventas: aTexto(totalVentas),
+        gastos: aTexto(totalGastos),
+        balance: aTexto(totalVentas - totalGastos),
+        categorias: { ventas: ventas.sort(porTotal), gastos: gastos.sort(porTotal) }
+    });
 };

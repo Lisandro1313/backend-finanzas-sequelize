@@ -1,32 +1,13 @@
-const { Sequelize } = require('sequelize');
-const config = require('../config/database');
+const { Sequelize, DataTypes } = require('sequelize');
+const config = require('../config/database').development;
+const definirMovimiento = require('./movimiento');
 
-const env = process.env.NODE_ENV || 'development';
-const dbConfig = config[env];
+const sequelize = config.use_env_variable
+    ? new Sequelize(process.env.DATABASE_URL, config)
+    : new Sequelize(config);
 
-let sequelize;
-
-if (dbConfig.use_env_variable) {
-    sequelize = new Sequelize(process.env[dbConfig.use_env_variable], dbConfig);
-} else {
-    sequelize = new Sequelize(
-        dbConfig.database,
-        dbConfig.username,
-        dbConfig.password,
-        {
-            host: dbConfig.host,
-            port: dbConfig.port,
-            dialect: dbConfig.dialect,
-            logging: false
-        }
-    );
-}
-
-const db = {
+module.exports = {
     sequelize,
-    Sequelize,
-    Venta: require('./venta')(sequelize, Sequelize),
-    Gasto: require('./gasto')(sequelize, Sequelize)
+    Venta: definirMovimiento(sequelize, DataTypes, 'Venta', 'ventas'),
+    Gasto: definirMovimiento(sequelize, DataTypes, 'Gasto', 'gastos')
 };
-
-module.exports = db;

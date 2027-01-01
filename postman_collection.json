@@ -16,11 +16,6 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "description": "Token JWT obtenido del login"
               }
             ],
             "body": {
@@ -30,9 +25,13 @@
             "url": {
               "raw": "http://localhost:3001/ventas",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["ventas"]
+              "path": [
+                "ventas"
+              ]
             }
           }
         },
@@ -44,9 +43,13 @@
             "url": {
               "raw": "http://localhost:3001/ventas",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["ventas"]
+              "path": [
+                "ventas"
+              ]
             }
           }
         },
@@ -58,9 +61,13 @@
             "url": {
               "raw": "http://localhost:3001/ventas?periodo=mes",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["ventas"],
+              "path": [
+                "ventas"
+              ],
               "query": [
                 {
                   "key": "periodo",
@@ -88,9 +95,14 @@
             "url": {
               "raw": "http://localhost:3001/ventas/1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["ventas", "1"]
+              "path": [
+                "ventas",
+                "1"
+              ]
             }
           }
         },
@@ -102,9 +114,14 @@
             "url": {
               "raw": "http://localhost:3001/ventas/1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["ventas", "1"]
+              "path": [
+                "ventas",
+                "1"
+              ]
             }
           }
         }
@@ -121,11 +138,6 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}",
-                "description": "Token JWT obtenido del login"
               }
             ],
             "body": {
@@ -135,9 +147,13 @@
             "url": {
               "raw": "http://localhost:3001/gastos",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["gastos"]
+              "path": [
+                "gastos"
+              ]
             }
           }
         },
@@ -149,9 +165,13 @@
             "url": {
               "raw": "http://localhost:3001/gastos",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["gastos"]
+              "path": [
+                "gastos"
+              ]
             }
           }
         },
@@ -163,9 +183,13 @@
             "url": {
               "raw": "http://localhost:3001/gastos?periodo=semana",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["gastos"],
+              "path": [
+                "gastos"
+              ],
               "query": [
                 {
                   "key": "periodo",
@@ -193,9 +217,14 @@
             "url": {
               "raw": "http://localhost:3001/gastos/1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["gastos", "1"]
+              "path": [
+                "gastos",
+                "1"
+              ]
             }
           }
         },
@@ -207,9 +236,14 @@
             "url": {
               "raw": "http://localhost:3001/gastos/1",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["gastos", "1"]
+              "path": [
+                "gastos",
+                "1"
+              ]
             }
           }
         }
@@ -226,14 +260,44 @@
             "url": {
               "raw": "http://localhost:3001/dashboard/line-chart?periodo=mes",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["dashboard", "line-chart"],
+              "path": [
+                "dashboard",
+                "line-chart"
+              ],
               "query": [
                 {
                   "key": "periodo",
                   "value": "mes",
                   "description": "Opciones: semana, mes, año"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumen del mes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3001/dashboard/resumen?mes=2026-12",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3001",
+              "path": [
+                "dashboard",
+                "resumen"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "2026-12"
                 }
               ]
             }
@@ -261,9 +325,13 @@
             "url": {
               "raw": "http://localhost:3001/import-json",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["import-json"]
+              "path": [
+                "import-json"
+              ]
             }
           }
         },
@@ -284,13 +352,33 @@
             "url": {
               "raw": "http://localhost:3001/import-json",
               "protocol": "http",
-              "host": ["localhost"],
+              "host": [
+                "localhost"
+              ],
               "port": "3001",
-              "path": ["import-json"]
+              "path": [
+                "import-json"
+              ]
             }
           }
         }
       ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
     }
   ]
 }

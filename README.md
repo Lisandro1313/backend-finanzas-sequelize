@@ -1,240 +1,79 @@
-# Microservicio Ventas/Gastos (Sequelize)
+# Finance service
 
-![Node.js](https://img.shields.io/badge/Node.js-16+-green)
-![Express](https://img.shields.io/badge/Express-4.18-blue)
-![Sequelize](https://img.shields.io/badge/Sequelize-6.35-orange)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12+-blue)
-![JWT](https://img.shields.io/badge/JWT-Authentication-red)
+Sales, expenses and monthly totals for **Libro de caja**, a small full stack cash book. Node.js, Express and Sequelize on PostgreSQL.
 
-Microservicio para gestión de ventas y gastos utilizando Node.js, Express y Sequelize ORM con PostgreSQL. Incluye autenticación JWT y rastreo de usuarios.
+![The app fed by this service](https://raw.githubusercontent.com/Lisandro1313/frontend-finanzas/main/docs/resumen.png)
 
-## 🚀 Características
+## Where it fits
 
-- ✅ CRUD completo de Ventas y Gastos
-- ✅ Autenticación JWT integrada
-- ✅ Campo `usuario_id` para rastrear quién creó cada registro
-- ✅ Soft delete (eliminación lógica)
-- ✅ Filtros por período (día, semana, mes, año)
-- ✅ Dashboard con datos agregados
-- ✅ Importación masiva desde JSON
-- ✅ Migraciones con Sequelize
+| Repository | Responsibility | Port |
+|---|---|---|
+| [frontend-finanzas](https://github.com/Lisandro1313/frontend-finanzas) | Web client, and `docker-compose.yml` for the whole app | 3000 |
+| [backend-auth-drizzle](https://github.com/Lisandro1313/backend-auth-drizzle) | Accounts, passwords and signed session tokens | 3002 |
+| **backend-finanzas-sequelize** (this one) | Sales, expenses and monthly totals | 3001 |
 
-## Requisitos
+The authentication service signs a token; this one verifies it with the same `JWT_SECRET` and takes the owner of each record from it.
 
-- Node.js 16+
-- PostgreSQL 12+
-- npm o yarn
+**To run the three parts together, follow the [frontend README](https://github.com/Lisandro1313/frontend-finanzas#run-everything).**
 
-## Instalación
+## Run only this service
 
-1. Clonar el repositorio:
-
-```bash
-git clone <repository-url>
-cd backend-finanzas-sequelize
-```
-
-2. Instalar dependencias:
+You need Node.js 20 or newer and a PostgreSQL database. Run the authentication service first: it creates the `usuarios` table and gives you a token.
 
 ```bash
 npm install
-```
-
-3. Configurar variables de entorno:
-
-```bash
-cp .env.example .env
-```
-
-Editar el archivo `.env` con tus credenciales de PostgreSQL:
-
-```
-PORT=3001
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=finanzas_db
-DB_USER=postgres
-DB_PASSWORD=tu_password
-```
-
-4. Crear la base de datos:
-
-```bash
-createdb finanzas_db
-```
-
-5. Ejecutar migraciones:
-
-```bash
+cp .env.example .env    # JWT_SECRET must match the authentication service
 npm run migrate
-```
-
-## Ejecución
-
-### Modo desarrollo:
-
-```bash
 npm run dev
 ```
 
-### Modo producción:
-
-```bash
-npm start
-```
-
-El servidor estará disponible en `http://localhost:3001`
-
 ## Endpoints
 
-### Ventas
+Everything except `/` and `/health` needs `Authorization: Bearer <token>`.
 
-- **POST /ventas** - Crear una venta
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/ventas`, `/gastos` | List. Optional `?mes=2026-12` or `?periodo=dia\|semana\|mes\|año` |
+| POST | `/ventas`, `/gastos` | Create |
+| PUT | `/ventas/:id`, `/gastos/:id` | Replace |
+| DELETE | `/ventas/:id`, `/gastos/:id` | Soft delete: the row is hidden, not erased |
+| GET | `/dashboard/resumen?mes=2026-12` | Totals, balance and categories of a month |
+| GET | `/dashboard/line-chart?mes=2026-12` | Totals per day |
+| POST | `/import-json` | Up to 500 rows: `{ "tipo": "ventas", "datos": [...] }` |
 
-  ```json
-  {
-    "fecha": "2026-01-06",
-    "categoria": "Producto A",
-    "monto": 1500.0,
-    "descripcion": "Venta de producto"
-  }
-  ```
-
-- **GET /ventas** - Listar ventas
-
-  - Query params: `periodo` (dia, semana, mes, año)
-  - Ejemplo: `GET /ventas?periodo=mes`
-
-- **PUT /ventas/:id** - Actualizar venta
-
-  ```json
-  {
-    "fecha": "2026-01-06",
-    "categoria": "Producto B",
-    "monto": 2000.0,
-    "descripcion": "Venta actualizada"
-  }
-  ```
-
-- **DELETE /ventas/:id** - Eliminar venta (soft delete)
-
-### Gastos
-
-- **POST /gastos** - Crear un gasto
-
-  ```json
-  {
-    "fecha": "2026-01-06",
-    "categoria": "Servicios",
-    "monto": 500.0,
-    "descripcion": "Pago de servicios"
-  }
-  ```
-
-- **GET /gastos** - Listar gastos
-
-  - Query params: `periodo` (dia, semana, mes, año)
-  - Ejemplo: `GET /gastos?periodo=semana`
-
-- **PUT /gastos/:id** - Actualizar gasto
-
-  ```json
-  {
-    "fecha": "2026-01-06",
-    "categoria": "Transporte",
-    "monto": 300.0,
-    "descripcion": "Gasto actualizado"
-  }
-  ```
-
-- **DELETE /gastos/:id** - Eliminar gasto (soft delete)
-
-### Dashboard
-
-- **GET /dashboard/line-chart** - Obtener datos agregados para gráficos
-  - Query params: `periodo` (semana, mes, año)
-  - Ejemplo: `GET /dashboard/line-chart?periodo=mes`
-
-### Importar datos
-
-- **POST /import-json** - Importar datos desde JSON
-  ```json
-  {
-    "tipo": "ventas",
-    "datos": [
-      {
-        "fecha": "2026-01-01",
-        "categoria": "Producto A",
-        "monto": 1000,
-        "descripcion": "Venta 1"
-      },
-      {
-        "fecha": "2026-01-02",
-        "categoria": "Producto B",
-        "monto": 1500,
-        "descripcion": "Venta 2"
-      }
-    ]
-  }
-  ```
-
-## Migraciones
-
-Crear una nueva migración:
-
-```bash
-npx sequelize-cli migration:generate --name nombre-migracion
+```json
+{ "fecha": "2026-12-31", "categoria": "Servicios", "monto": "1500.50", "descripcion": "Optional" }
 ```
 
-Ejecutar migraciones:
+Errors always look like `{ "error": "message" }`. There is a Postman collection in `postman_collection.json` and sample rows in `data/`.
+
+## Design decisions
+
+- **Each person only reaches their own data.** The owner is part of every query (`propios()` in `src/utils/filtros.js`). Someone else's record answers `404`, the same as one that does not exist.
+- **Exact money.** `DECIMAL(10,2)` in the database, text in JSON, and integer cents for the only subtraction done in JavaScript. `0.1 + 0.2` is rejected instead of rounded.
+- **Dates without time.** A `DATE` column, so a movement never changes day because of the time zone.
+- **One controller for two tables.** Sales and expenses behave the same, so `src/controllers/movimientosController.js` builds both.
+- **Imports are all or nothing.** One invalid row rejects the whole file.
+
+Also: Zod validation, 600 requests per person every 15 minutes, Helmet headers, CORS limited to `CORS_ORIGIN`, and generic messages for internal errors.
+
+**Known limits:** lists are not paginated, and the request counter lives in memory.
+
+## Migrations
 
 ```bash
+npm run migrate         # applies what is pending; also runs on npm start
+npm run migrate:undo    # reverts the last one
+```
+
+## Tests
+
+They run against a real PostgreSQL database of their own, never a mock:
+
+```bash
+docker run --rm -d --name finanzas-test -p 5433:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=finanzas_test postgres:16-alpine
+export DB_PORT=5433 DB_NAME=finanzas_test
 npm run migrate
+npm test
+docker stop finanzas-test
 ```
-
-Revertir última migración:
-
-```bash
-npm run migrate:undo
-```
-
-## Estructura del proyecto
-
-```
-backend-finanzas-sequelize/
-├── src/
-│   ├── config/
-│   │   └── database.js
-│   ├── controllers/
-│   │   ├── ventasController.js
-│   │   ├── gastosController.js
-│   │   ├── dashboardController.js
-│   │   └── importController.js
-│   ├── models/
-│   │   ├── index.js
-│   │   ├── venta.js
-│   │   └── gasto.js
-│   ├── migrations/
-│   │   ├── 20260106000001-create-ventas.js
-│   │   └── 20260106000002-create-gastos.js
-│   ├── routes/
-│   │   ├── ventas.js
-│   │   ├── gastos.js
-│   │   ├── dashboard.js
-│   │   └── import.js
-│   └── index.js
-├── .env.example
-├── .sequelizerc
-├── package.json
-└── README.md
-```
-
-## Pruebas con Postman
-
-Importar la colección `postman_collection.json` en Postman para probar todos los endpoints.
-
-## Notas
-
-- Todos los endpoints de eliminación implementan soft delete (no borran físicamente)
-- Los filtros de fecha funcionan con: dia, semana, mes, año
-- El endpoint de importación acepta arrays de datos en formato JSON

@@ -1,20 +1,23 @@
 const jwt = require('jsonwebtoken');
+const { jwtSecret } = require('../config');
 
+// El token lo firma backend-auth-drizzle. Acá solo se comprueba con el mismo secreto,
+// sin consultar al otro servicio en cada pedido.
 const verificarToken = (req, res, next) => {
-    try {
-        const token = req.headers.authorization?.split(' ')[1];
+    const [tipo, token] = (req.headers.authorization || '').split(' ');
 
-        if (!token) {
-            return res.status(401).json({ error: 'Token no proporcionado' });
-        }
-
-        // Usar el mismo secreto que el microservicio de auth
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.usuario = decoded;
-        next();
-    } catch (error) {
-        res.status(401).json({ error: 'Token inválido o expirado' });
+    if (tipo !== 'Bearer' || !token) {
+        return res.status(401).json({ error: 'Falta iniciar sesión' });
     }
+
+    try {
+        // Se fija el algoritmo para no aceptar el que proponga el token.
+        req.usuario = jwt.verify(token, jwtSecret, { algorithms: ['HS256'] });
+    } catch {
+        return res.status(401).json({ error: 'La sesión no es válida o venció' });
+    }
+
+    next();
 };
 
 module.exports = { verificarToken };
