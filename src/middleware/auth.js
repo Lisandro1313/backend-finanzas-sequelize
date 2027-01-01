@@ -9,7 +9,7 @@ const verificarToken = (req, res, next) => {
         }
 
         // Usar el mismo secreto que el microservicio de auth
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'mi_secreto_super_seguro_2026');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.usuario = decoded;
         next();
     } catch (error) {
